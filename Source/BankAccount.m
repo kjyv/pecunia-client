@@ -55,6 +55,8 @@
 @dynamic accountSuffix;
 @dynamic users;
 @dynamic depotValueEntry;
+@dynamic depotHistory;
+@dynamic balanceSnapshots;
 @dynamic cryptoHoldings;
 
 @synthesize dbStatements;
@@ -213,6 +215,9 @@
     result.oldBalance = self.balance;
     if (result.balance) {
         self.balance = [NSDecimalNumber decimalNumberWithDecimal: result.balance.decimalValue];
+        if (result.statements.count == 0) {
+            [self recordBalanceSnapshot];
+        }
     }
     if (result.statements == nil) {
         return 0;
@@ -406,6 +411,42 @@
         self.balance = value;
         [self updateStatementBalances];
     }
+    [self recordBalanceSnapshot];
+}
+
+/**
+ * Keeps the current balance as a point of the balance history, for accounts without statements.
+ * A depot account keeps its history in its depot snapshots instead. A later snapshot on the same day
+ * replaces the earlier one.
+ */
+- (void)recordBalanceSnapshot {
+    NSManagedObjectContext *context = self.managedObjectContext;
+    if (context == nil || self.balance == nil || self.depotValueEntry != nil) {
+        return;
+    }
+    NSFetchRequest *request = [NSFetchRequest fetchRequestWithEntityName: @"BankStatement"];
+    request.predicate = [NSPredicate predicateWithFormat: @"account = %@", self];
+    if ([context countForFetchRequest: request error: nil] != 0) {
+        return;
+    }
+
+    NSDate           *now = [NSDate date];
+    NSCalendar       *calendar = [NSCalendar calendarWithIdentifier: NSCalendarIdentifierGregorian];
+    NSDateComponents *components = [calendar components: NSCalendarUnitYear | NSCalendarUnitMonth | NSCalendarUnitDay
+                                               fromDate: now];
+    NSInteger day = components.year * 10000 + components.month * 100 + components.day;
+    for (NSManagedObject *snapshot in self.balanceSnapshots.allObjects) {
+        if ([[snapshot valueForKey: @"day"] integerValue] == day) {
+            [context deleteObject: snapshot];
+        }
+    }
+
+    NSManagedObject *snapshot = [NSEntityDescription insertNewObjectForEntityForName: @"BalanceSnapshot"
+                                                              inManagedObjectContext: context];
+    [snapshot setValue: now forKey: @"date"];
+    [snapshot setValue: @(day) forKey: @"day"];
+    [snapshot setValue: self.balance forKey: @"value"];
+    [snapshot setValue: self forKey: @"account"];
 }
 
 /**

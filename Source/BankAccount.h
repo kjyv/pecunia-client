@@ -93,11 +93,14 @@ typedef enum {
 @property (nonatomic, strong) NSSet           *users;
 @property (nonatomic, readonly) NSString      *localAccountName;
 @property (nonatomic, strong) DepotValueEntry *depotValueEntry;
+@property (nonatomic, strong) NSSet           *depotHistory; // One DepotValueEntry per day with a depot fetch.
+@property (nonatomic, strong) NSSet           *balanceSnapshots; // One BalanceSnapshot per day, for accounts without statements.
 @property (nonatomic, strong) NSSet           *cryptoHoldings;
 
 - (void)evaluateQueryResult: (BankQueryResult *)res;
 - (int)updateFromQueryResult: (BankQueryResult *)result;
 - (void)updateStandingOrders: (NSArray *)orders;
+- (void)recordBalanceSnapshot;
 - (void)copyStatement: (BankStatement *)stat;
 - (void)copyStatementsToManualAccounts: (NSArray *)statements;
 - (void)updateBalanceWithValue: (NSDecimalNumber *)value;

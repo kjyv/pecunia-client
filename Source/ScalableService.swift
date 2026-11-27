@@ -489,13 +489,10 @@ private enum ScalableError: LocalizedError {
             return;
         }
         let valuation = overview["valuation"] as? [String: Any];
-        let total = decimal(valuation?["total"])?.rounding(accordingToBehavior: centRounding) ?? NSDecimalNumber.zero;
+        let total = decimal(valuation?["total"])?.rounding(accordingToBehavior: centRounding);
         let timestamps = overview["timestamps"] as? [String: Any];
         let valuationDate = date(timestamps?["valuationTimestampUtc"]) ?? Date();
 
-        if let oldEntry = account.depotValueEntry {
-            context.delete(oldEntry);
-        }
         let entry = NSEntityDescription.insertNewObject(forEntityName: "DepotValueEntry", into: context) as! DepotValueEntry;
         entry.accountNumber = account.accountNumber();
         entry.bankCode = account.bankCode;
@@ -536,8 +533,10 @@ private enum ScalableError: LocalizedError {
             entry.addToInstruments(instrument);
         }
 
-        entry.account = account;
-        account.updateBalance(withValue: total);
+        entry.store(in: account);
+        if let total = total {
+            account.updateBalance(withValue: total);
+        }
     }
 
     // JSON numbers arrive as binary floating point. Their shortest decimal form is the value Scalable sent.

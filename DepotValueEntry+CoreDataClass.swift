@@ -18,6 +18,8 @@ public class DepotValueEntry: NSManagedObject {
         result.accountNumber = balance.accountNumber;
         result.bankCode = balance.bankCode;
         result.date = balance.date;
+        // Without a total from the bank the value stays unknown, so the snapshot does not go into the history.
+        result.depotValue = nil;
         if let depotValue = balance.depotValue {
             result.depotValue = depotValue.value;
             result.depotValueCurrency = depotValue.currency;
@@ -34,7 +36,30 @@ public class DepotValueEntry: NSManagedObject {
         }
         return result;
     }
-    
+
+    // Makes this snapshot the one the depot view shows and keeps it in the value history of the account.
+    // The history holds one snapshot per day, so a later fetch on the same day replaces the earlier one.
+    @objc func store(in account: BankAccount) {
+        guard let context = managedObjectContext else {
+            return;
+        }
+        // Stores of model version 20 and older have only the current snapshot.
+        if let current = account.depotValueEntry, current != self, current.historyAccount == nil {
+            if current.depotValue == nil {
+                context.delete(current);
+            } else {
+                current.historyAccount = account;
+            }
+        }
+        if depotValue != nil {
+            for case let entry as DepotValueEntry in account.depotHistory ?? [] where entry != self && entry.day == day {
+                context.delete(entry);
+            }
+            historyAccount = account;
+        }
+        self.account = account;
+    }
+
     // Positions without a buy price have no known change, so their value is left out.
     func depotChange() -> NSDecimalNumber {
         var oldValue = NSDecimalNumber.zero;

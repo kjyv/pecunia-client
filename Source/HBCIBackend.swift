@@ -1915,26 +1915,8 @@ class HBCIBackend : NSObject, HBCILog {
                         continue;
                     }
                     if let context = MOAssistant.shared().context {
-                        /*
-                        let calendar = Calendar.init(identifier: Calendar.Identifier.gregorian);
-                        let day = calendar.component(Calendar.Component.day, from: balance.date);
-                        let month = calendar.component(Calendar.Component.month, from: balance.date);
-                        let year = calendar.component(Calendar.Component.year, from: balance.date);
-                        let key = Int32(year*10000 + month*100 + day);
-                        
-                        let request = NSFetchRequest<DepotValueEntry>.init();
-                        //request.predicate = NSPredicate(format: "day = %d", key);
-                        request.entity = NSEntityDescription.entity(forEntityName: "DepotValueEntry", in: context);
-                        let entries = try context.fetch(request);
-                        for entry in entries {
-                            context.delete(entry);
-                        }
-                        */
-                        if let entry = account.depotValueEntry {
-                            context.delete(entry);
-                        }
                         let depotEntry = DepotValueEntry.createWithHBCIData(balance: balance, context: context);
-                        depotEntry.account = account;
+                        depotEntry.store(in: account);
                     }
                     
                     

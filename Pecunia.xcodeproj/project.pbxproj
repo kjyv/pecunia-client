@@ -1317,6 +1317,8 @@
 		B1FD3B4D198C2A5B00781197 /* ResultWindowController.h */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.h; path = ResultWindowController.h; sourceTree = "<group>"; };
 		B1FD3B4E198C2A5B00781197 /* ResultWindowController.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = ResultWindowController.m; sourceTree = "<group>"; };
 		C10CFBC7150A046A003DFC12 /* 100.xcmappingmodel */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = wrapper.xcmappingmodel; path = 100.xcmappingmodel; sourceTree = "<group>"; };
+		C7A0C0DE0000000000000004 /* Accounts 22.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = "Accounts 22.xcdatamodel"; sourceTree = "<group>"; };
+		C7A0C0DE0000000000000003 /* Accounts 21.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = "Accounts 21.xcdatamodel"; sourceTree = "<group>"; };
 		C7A0C0DE0000000000000002 /* Accounts 20.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = "Accounts 20.xcdatamodel"; sourceTree = "<group>"; };
 		C7A0C0DE0000000000000001 /* Accounts 19.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = "Accounts 19.xcdatamodel"; sourceTree = "<group>"; };
 		C7A0C0DE0000000000000011 /* CryptoHolding.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CryptoHolding.swift; sourceTree = "<group>"; };
@@ -3558,6 +3560,8 @@
 		27E55349146ED844001DE9BE /* Accounts.xcdatamodeld */ = {
 			isa = XCVersionGroup;
 			children = (
+				C7A0C0DE0000000000000004 /* Accounts 22.xcdatamodel */,
+				C7A0C0DE0000000000000003 /* Accounts 21.xcdatamodel */,
 				C7A0C0DE0000000000000002 /* Accounts 20.xcdatamodel */,
 				C7A0C0DE0000000000000001 /* Accounts 19.xcdatamodel */,
 				B1D5A7AD265D818400531EB9 /* Accounts 18.xcdatamodel */,
@@ -3580,7 +3584,7 @@
 				27E5534A146ED844001DE9BE /* Accounts 1.xcdatamodel */,
 				27E5534C146ED844001DE9BE /* Accounts.xcdatamodel */,
 			);
-			currentVersion = C7A0C0DE0000000000000002 /* Accounts 20.xcdatamodel */;
+			currentVersion = C7A0C0DE0000000000000004 /* Accounts 22.xcdatamodel */;
 			path = Accounts.xcdatamodeld;
 			sourceTree = "<group>";
 			versionGroupType = wrapper.xcdatamodel;

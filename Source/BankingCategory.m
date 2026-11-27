@@ -38,6 +38,31 @@ static ShortDate *endReportDate = nil;
 // balance: sum of own statements
 // catSum: sum of balance and child's catSums
 
+/**
+ * One balance of an account or category at a point in time.
+ */
+@interface BalancePoint : NSObject
+
+@property (nonatomic, strong) NSDate          *date;
+@property (nonatomic, strong) id              key;
+@property (nonatomic, strong) NSDecimalNumber *balance;
+@property (nonatomic, assign) int             turnovers;
+
+@end
+
+@implementation BalancePoint
+
++ (instancetype)pointWithDate: (NSDate *)date key: (id)key balance: (NSDecimalNumber *)balance turnovers: (int)turnovers {
+    BalancePoint *point = [BalancePoint new];
+    point.date = date;
+    point.key = key;
+    point.balance = balance ?: [NSDecimalNumber zero];
+    point.turnovers = turnovers;
+    return point;
+}
+
+@end
+
 @implementation BankingCategory
 
 @dynamic rule;
@@ -776,6 +801,65 @@ static ShortDate *endReportDate = nil;
 }
 
 /**
+ * Returns the balances of the given assignments and of the account snapshots, ordered by date.
+ * Accounts without statements have their balance history in snapshots: depot accounts in their depot
+ * snapshots, other accounts in their balance snapshots.
+ */
+- (NSArray<BalancePoint *> *)balancePointsFromAssignments: (NSArray *)assignments recursive: (BOOL)recursive {
+    NSMutableArray *points = [NSMutableArray arrayWithCapacity: assignments.count];
+    for (StatCatAssignment *assignment in assignments) {
+        if (![self includesInHistory: assignment.category] || assignment.statement.date == nil) {
+            continue;
+        }
+        // Use the category's object id as unique key as Category itself is not suitable.
+        [points addObject: [BalancePoint pointWithDate: assignment.statement.date
+                                                   key: assignment.category.objectID
+                                               balance: assignment.statement.saldo
+                                             turnovers: 1]];
+    }
+
+    NSSet *categories = recursive ? [self allCategories] : [NSSet setWithObject: self];
+    for (BankingCategory *category in categories) {
+        if (![category isKindOfClass: BankAccount.class] || ![self includesInHistory: category]) {
+            continue;
+        }
+        BankAccount  *account = (BankAccount *)category;
+        NSMutableSet *entries = [NSMutableSet setWithSet: account.depotHistory ?: [NSSet set]];
+        // Stores of model version 20 and older have only the current snapshot.
+        if (account.depotValueEntry != nil) {
+            [entries addObject: account.depotValueEntry];
+        }
+        for (DepotValueEntry *entry in entries) {
+            if (entry.date == nil || entry.depotValue == nil) {
+                continue;
+            }
+            [points addObject: [BalancePoint pointWithDate: entry.date key: account.objectID balance: entry.depotValue turnovers: 0]];
+        }
+        for (NSManagedObject *snapshot in account.balanceSnapshots) {
+            NSDate          *date = [snapshot valueForKey: @"date"];
+            NSDecimalNumber *value = [snapshot valueForKey: @"value"];
+            if (date == nil || value == nil) {
+                continue;
+            }
+            [points addObject: [BalancePoint pointWithDate: date key: account.objectID balance: value turnovers: 0]];
+        }
+    }
+
+    // The sort must be stable: statements of the same date are in booking order.
+    [points sortWithOptions: NSSortStable usingComparator: ^NSComparisonResult (BalancePoint *a, BalancePoint *b) {
+        return [a.date compare: b.date];
+    }];
+    return points;
+}
+
+/**
+ * Hidden categories do not count in a history, except if this is the parent category.
+ */
+- (BOOL)includesInHistory: (BankingCategory *)category {
+    return category == self || !(category.isHidden.boolValue || category.noCatRep.boolValue);
+}
+
+/**
  * Collects a full history of turnover values over time, including all sub categories.
  * @param sumUp Determines if balances are summed up over the grouping period or if the last value
  *              in that period is returned in the balances array.
@@ -791,7 +875,9 @@ static ShortDate *endReportDate = nil;
                                                recursive: recursive
                                                ascending: YES];
 
-    NSUInteger     count = assignments.count;
+    NSArray *balancePoints = sumUp ? [self balancePointsFromAssignments: assignments recursive: recursive] : nil;
+
+    NSUInteger     count = sumUp ? balancePoints.count : assignments.count;
     NSMutableArray *dateArray = [NSMutableArray arrayWithCapacity: count];
     NSMutableArray *balanceArray = [NSMutableArray arrayWithCapacity: count];
     NSMutableArray *countArray = [NSMutableArray arrayWithCapacity: count];
@@ -799,19 +885,13 @@ static ShortDate *endReportDate = nil;
         ShortDate *lastDate = nil;
 
         if (sumUp) {
-            int balanceCount = 1;
+            int balanceCount = 0;
 
             // We have to keep the current balance for each participating account as we have to sum
             // them up on each time point to get the total balance.
             NSMutableDictionary *currentBalances = [NSMutableDictionary dictionaryWithCapacity: 5];
-            for (StatCatAssignment *assignment in assignments) {
-                // Ignore categories that are hidden, except if this is the parent category.
-                if (assignment.category != self) {
-                    if ([assignment.category.isHidden boolValue] || [assignment.category.noCatRep boolValue]) {
-                        continue;
-                    }
-                }
-                ShortDate *date = [ShortDate dateWithDate: assignment.statement.date];
+            for (BalancePoint *point in balancePoints) {
+                ShortDate *date = [ShortDate dateWithDate: point.date];
 
                 switch (interval) {
                     case GroupByWeeks:
@@ -846,14 +926,12 @@ static ShortDate *endReportDate = nil;
                         }
                         [balanceArray addObject: totalBalance];
                         [countArray addObject: @(balanceCount)];
-                        balanceCount = 1;
+                        balanceCount = 0;
                         lastDate = date;
-                    } else {
-                        balanceCount++;
                     }
                 }
-                // Use the category's object id as unique key as Category itself is not suitable.
-                currentBalances[assignment.category.objectID] = assignment.statement.saldo;
+                balanceCount += point.turnovers;
+                currentBalances[point.key] = point.balance;
             }
             if (lastDate != nil) {
                 [dateArray addObject: lastDate];
