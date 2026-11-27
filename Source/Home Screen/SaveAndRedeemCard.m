@@ -2409,13 +2409,15 @@ extern void *UserDefaultsBindingContext;
         frame.size.height = NSHeight(self.bounds) - NSMinY(frame) - 25;
         detailsField.frame = frame;
     } else {
-        NSRect frame = self.bounds;
-        detailsField.frame = NSInsetRect(frame, 30, 0); // Give the text field a width so it can determine its height.
-        [detailsField sizeToFit];
+        // sizeToFit never shrinks the text view, so the height from the initial 100pt wide card
+        // would stay and put the text far outside the card.
+        NSRect frame = NSInsetRect(self.bounds, 30, 0);
+        detailsField.frame = frame;
+        [detailsField.layoutManager ensureLayoutForTextContainer: detailsField.textContainer];
+        CGFloat textHeight = ceil(NSHeight([detailsField.layoutManager usedRectForTextContainer: detailsField.textContainer]));
 
-        frame.origin.x = (NSWidth(frame) - NSWidth(detailsField.bounds)) / 2;
-        frame.origin.y = (NSHeight(frame) - NSHeight(detailsField.bounds)) / 2;
-        frame.size = detailsField.frame.size;
+        frame.size.height = MIN(textHeight, NSHeight(self.bounds));
+        frame.origin.y = (NSHeight(self.bounds) - NSHeight(frame)) / 2;
         detailsField.frame = frame;
     }
 }

@@ -503,6 +503,8 @@ static NSFont *smallNumberFont;
     self = [super initWithFrame: frameRect];
     if (self != nil) {
         [self setWantsLayer: YES];
+        // The calendars scroll through this view. Since macOS 14, views do not clip by default.
+        self.clipsToBounds = YES;
 
         owner = card;
         startEnd = view;
