@@ -50,13 +50,47 @@ import Foundation
     @IBOutlet var totalChangeField:NSTextField!
     @IBOutlet var totalChangeTextField:NSTextField!
     
+    private var priceChart: PriceHistoryChartView?
+    
     override func awakeFromNib() {
         self.context = MOAssistant.shared().context;
         entryController.managedObjectContext = self.context;
         instrumentsController.managedObjectContext = self.context;
+        
+        // awakeFromNib runs once per nib that has this object as owner.
+        if priceChart == nil {
+            let chart = PriceHistoryChartView(frame: .zero);
+            chart.translatesAutoresizingMaskIntoConstraints = false;
+            mainView.addSubview(chart);
+            let bottom = chart.bottomAnchor.constraint(equalTo: mainView.bottomAnchor, constant: -20);
+            bottom.priority = .defaultHigh;
+            NSLayoutConstraint.activate([
+                // Below the balances table, which keeps its distance to the top.
+                chart.topAnchor.constraint(equalTo: mainView.topAnchor, constant: 440),
+                chart.leadingAnchor.constraint(equalTo: mainView.leadingAnchor, constant: 20),
+                chart.trailingAnchor.constraint(equalTo: mainView.trailingAnchor, constant: -20),
+                chart.heightAnchor.constraint(greaterThanOrEqualToConstant: 140),
+                bottom
+            ]);
+            priceChart = chart;
+            // The selection can keep its index while the depot behind it changes.
+            instrumentsController.addObserver(self, forKeyPath: "selectionIndexes", options: .initial, context: nil);
+            instrumentsController.addObserver(self, forKeyPath: "arrangedObjects", options: [], context: nil);
+        }
+    }
+    
+    deinit {
+        if priceChart != nil {
+            instrumentsController.removeObserver(self, forKeyPath: "selectionIndexes");
+            instrumentsController.removeObserver(self, forKeyPath: "arrangedObjects");
+        }
     }
     
     override func observeValue(forKeyPath keyPath: String?, of object: Any?, change: [NSKeyValueChangeKey : Any]?, context: UnsafeMutableRawPointer?) {
+        if keyPath == "selectionIndexes" || keyPath == "arrangedObjects" {
+            priceChart?.show(instrument: instrumentsController.selectedObjects.first as? Instrument);
+            return;
+        }
         if keyPath == "depotValueEntry" {
             if let account = object as? BankAccount {
                 if let entry = account.depotValueEntry {

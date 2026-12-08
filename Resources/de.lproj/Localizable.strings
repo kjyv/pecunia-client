@@ -891,5 +891,14 @@ AP2363 = "Gebühr";
 AP2364 = "Steuer";
 AP2365 = "Steuererstattung";
 AP2366 = "Krypto (gesamt)";
+AP2367 = "6M";
+AP2368 = "5J";
+AP2369 = "Max";
+AP2370 = "Wertpapier auswählen, um den Kursverlauf anzuzeigen";
+AP2371 = "Kursverlauf wird geladen…";
+AP2372 = "Für dieses Wertpapier wurde kein Kursverlauf gefunden";
+AP2373 = "Der Kursverlauf konnte nicht geladen werden: %@";
+AP2374 = "Kurse: %@";
+AP2375 = "Unerwartete Antwort von %@";
 
 

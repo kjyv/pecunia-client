@@ -512,6 +512,8 @@
 		C7A0C0DE0000000000000042 /* ScalableService.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7A0C0DE0000000000000041 /* ScalableService.swift */; };
 		C7A0C0DE0000000000000052 /* ProviderAccount.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7A0C0DE0000000000000051 /* ProviderAccount.swift */; };
 		C7A0C0DE0000000000000032 /* CryptoOverviewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7A0C0DE0000000000000031 /* CryptoOverviewController.swift */; };
+		C7A0C0DE00000000000000A2 /* PriceHistoryService.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7A0C0DE00000000000000A1 /* PriceHistoryService.swift */; };
+		C7A0C0DE00000000000000B2 /* PriceHistoryChartView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C7A0C0DE00000000000000B1 /* PriceHistoryChartView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -1326,6 +1328,8 @@
 		C7A0C0DE0000000000000041 /* ScalableService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScalableService.swift; sourceTree = "<group>"; };
 		C7A0C0DE0000000000000051 /* ProviderAccount.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProviderAccount.swift; sourceTree = "<group>"; };
 		C7A0C0DE0000000000000031 /* CryptoOverviewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CryptoOverviewController.swift; sourceTree = "<group>"; };
+		C7A0C0DE00000000000000A1 /* PriceHistoryService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PriceHistoryService.swift; sourceTree = "<group>"; };
+		C7A0C0DE00000000000000B1 /* PriceHistoryChartView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PriceHistoryChartView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -1708,6 +1712,8 @@
 				C7A0C0DE0000000000000011 /* CryptoHolding.swift */,
 				C7A0C0DE0000000000000021 /* CryptoService.swift */,
 				C7A0C0DE0000000000000031 /* CryptoOverviewController.swift */,
+				C7A0C0DE00000000000000A1 /* PriceHistoryService.swift */,
+				C7A0C0DE00000000000000B1 /* PriceHistoryChartView.swift */,
 				C7A0C0DE0000000000000041 /* ScalableService.swift */,
 				C7A0C0DE0000000000000051 /* ProviderAccount.swift */,
 			);
@@ -3146,6 +3152,8 @@
 				C7A0C0DE0000000000000012 /* CryptoHolding.swift in Sources */,
 				C7A0C0DE0000000000000022 /* CryptoService.swift in Sources */,
 				C7A0C0DE0000000000000032 /* CryptoOverviewController.swift in Sources */,
+				C7A0C0DE00000000000000A2 /* PriceHistoryService.swift in Sources */,
+				C7A0C0DE00000000000000B2 /* PriceHistoryChartView.swift in Sources */,
 				C7A0C0DE0000000000000042 /* ScalableService.swift in Sources */,
 				C7A0C0DE0000000000000052 /* ProviderAccount.swift in Sources */,
 				27D576461662819E00761132 /* NSSplitView+PecuniaAdditions.m in Sources */,
@@ -3215,7 +3223,7 @@
 				CODE_SIGN_ENTITLEMENTS = "Pecunia-Development.entitlements";
 				COMBINE_HIDPI_IMAGES = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 40.01;
+				CURRENT_PROJECT_VERSION = 1;
 				ENABLE_HARDENED_RUNTIME = YES;
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(BUILD_DIR)/Debug",
@@ -3250,7 +3258,7 @@
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
 				LIBRARY_SEARCH_PATHS = "$(PROJECT_DIR)/Resources";
 				MACOSX_DEPLOYMENT_TARGET = 12.0;
-				MARKETING_VERSION = 2.2.2;
+				MARKETING_VERSION = 2.2.4;
 				MOMC_NO_INVERSE_RELATIONSHIP_WARNINGS = YES;
 				ONLY_ACTIVE_ARCH = NO;
 				OTHER_CFLAGS = (
@@ -3286,7 +3294,7 @@
 				CODE_SIGN_STYLE = Manual;
 				COMBINE_HIDPI_IMAGES = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 40.01;
+				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = JY3Q678PYA;
 				ENABLE_HARDENED_RUNTIME = YES;
 				FRAMEWORK_SEARCH_PATHS = (
@@ -3313,7 +3321,7 @@
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
 				LIBRARY_SEARCH_PATHS = "$(PROJECT_DIR)/Resources";
 				MACOSX_DEPLOYMENT_TARGET = 12.0;
-				MARKETING_VERSION = 2.2.2;
+				MARKETING_VERSION = 2.2.4;
 				MOMC_NO_INVERSE_RELATIONSHIP_WARNINGS = YES;
 				ONLY_ACTIVE_ARCH = NO;
 				OTHER_CFLAGS = "";
@@ -3346,7 +3354,7 @@
 				CODE_SIGN_STYLE = Manual;
 				COMBINE_HIDPI_IMAGES = YES;
 				COPY_PHASE_STRIP = NO;
-				CURRENT_PROJECT_VERSION = 40.01;
+				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = JY3Q678PYA;
 				ENABLE_HARDENED_RUNTIME = YES;
 				FRAMEWORK_SEARCH_PATHS = (
@@ -3373,7 +3381,7 @@
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/../Frameworks";
 				LIBRARY_SEARCH_PATHS = "$(PROJECT_DIR)/Resources";
 				MACOSX_DEPLOYMENT_TARGET = 12.0;
-				MARKETING_VERSION = 2.2.2;
+				MARKETING_VERSION = 2.2.4;
 				MOMC_NO_INVERSE_RELATIONSHIP_WARNINGS = YES;
 				ONLY_ACTIVE_ARCH = NO;
 				OTHER_CFLAGS = "";
